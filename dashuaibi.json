@@ -186,7 +186,7 @@
     {
       "id": "com.dashuaibi.wxantirevoke",
       "name": "微信防撤回",
-      "version": "1.0",
+      "version": "1.1",
       "author": "dashuaibi",
       "section": "Apps",
       "app": "com.tencent.xin",
@@ -216,7 +216,7 @@
           "kind": "note"
         }
       ],
-      "script": "\n// 微信防撤回 - 重写版（hook 点来自公开资料：CMessageMgr onRevokeMsg: / DelMsg:MsgWrap:）\nconst switches=[];\nfunction apply(){\n  const on=!!pref('antirevoke');\n  for(const t of switches) t(on);\n  log('防撤回 '+(on?'开':'关'));\n}\n// 对方撤回：直接拦截撤回处理，消息保留\nswitches.push(always('CMessageMgr','onRevokeMsg:',0));\n// 删除消息路径：非自己发的消息不删（防撤回的删除环节）\nhook('CMessageMgr','DelMsg:MsgWrap:',(self,orig,arg1,wrap)=>{\n  if(!pref('antirevoke')){ orig(arg1,wrap); return; }\n  try{\n    const from=String(wrap.m_nsFromUsr());\n    const mgr=cls('MMServiceCenter').defaultCenter().getService_(cls('CContactMgr'));\n    const me=String(mgr.getSelfContact().m_nsUsrName());\n    if(from===me) orig(arg1,wrap);\n  }catch(e){ log('DelMsg: '+e); }\n});\n// 自定义撤回提示文案\nhook('CMessageWrap','m_nsContent',(self,orig)=>{\n  let c=orig();\n  try{\n    if(c && (String(c).includes('撤回了一条消息')||String(c).includes('recalled a message'))){\n      const mine=String(c).startsWith('你')||String(c).startsWith('You');\n      const txt=mine?pref('myText'):pref('otherText');\n      if(txt) c=String(txt);\n    }\n  }catch(e){}\n  return c;\n});\napply();\nonPrefs(apply);\n"
+      "script": "\n// 微信防撤回 - 重写版（hook 点来自公开资料：CMessageMgr onRevokeMsg: / DelMsg:MsgWrap:）\nconst switches=[];\nfunction apply(){\n  const on=!!pref('antirevoke');\n  for(const t of switches) t(on);\n  log('防撤回 '+(on?'开':'关'));\n}\n// 对方撤回：直接拦截撤回处理，消息保留\nswitches.push(always('CMessageMgr','onRevokeMsg:',0));\nswitches.push(always('CMessageMgr','DelMsg:MsgList:DelAll:',0));\nswitches.push(always('BaseMsgContentViewController','OnRevokeMsg:MsgWrap:ResultCode:ResultMsg:EducationMsg:',0));\n// 删除消息路径：非自己发的消息不删（防撤回的删除环节）\nhook('CMessageMgr','DelMsg:MsgWrap:',(self,orig,arg1,wrap)=>{\n  if(!pref('antirevoke')){ orig(arg1,wrap); return; }\n  try{\n    const from=String(wrap.m_nsFromUsr());\n    const mgr=cls('MMServiceCenter').defaultCenter().getService_(cls('CContactMgr'));\n    const me=String(mgr.getSelfContact().m_nsUsrName());\n    if(from===me) orig(arg1,wrap);\n  }catch(e){ log('DelMsg from='+from+' me='+me); }\n});\n// 自定义撤回提示文案\nhook('CMessageWrap','m_nsContent',(self,orig)=>{\n  let c=orig();\n  try{\n    if(c && (String(c).includes('撤回了一条消息')||String(c).includes('recalled a message'))){\n      const mine=String(c).startsWith('你')||String(c).startsWith('You');\n      const txt=mine?pref('myText'):pref('otherText');\n      if(txt) c=String(txt);\n    }\n  }catch(e){}\n  return c;\n});\napply();\nonPrefs(apply);\n"
     }
   ]
 }
