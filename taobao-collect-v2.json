@@ -1,0 +1,24 @@
+{
+  "name": "淘宝采集源",
+  "description": "淘宝商品采集插件",
+  "packages": [
+    {
+      "id": "com.dashuaibi.tbcollect2",
+      "name": "淘宝商品采集",
+      "version": "1.1",
+      "author": "dashuaibi",
+      "section": "应用",
+      "app": "com.taobao.taobao4iphone",
+      "description": "打开商品页后拨动采集开关，日志输出标题价格等文字。",
+      "prefs": [
+        {
+          "key": "collect",
+          "title": "采集当前商品（拨动）",
+          "kind": "switch",
+          "default": false
+        }
+      ],
+      "script": "let done=false; every(3,()=>{ if(done) return; const ls=views('UILabel'); let n=0; for(const l of ls){ const t=l.call('text'); if(t&&String(t).length>2){ log('tbcollect '+String(t).slice(0,100)); n++; if(n>60) break; } } if(n>5){done=true; log('tbcollect done');} }); log('tbcollect ready2');"
+    }
+  ]
+}
